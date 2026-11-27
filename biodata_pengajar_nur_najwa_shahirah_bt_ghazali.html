@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biodata Pengajar - Nur Najwa Shahirah Binti Ghazali</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js untuk Muzik Latar & Kesan Bunyi -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: Fredoka & Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --baby-pink: #FCE7F3;
+            --lavender: #EDE9FE;
+            --cream: #FEFCE8;
+            --soft-blue: #E0F2FE;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #FCE7F3 0%, #EDE9FE 35%, #FEFCE8 70%, #E0F2FE 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* ================= ANIMASI WATAK USTAZAH ================= */
+        /* 1. Pergerakan Bernafas / Terapung Lembut */
+        @keyframes gentleBreathing {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .ustazah-body {
+            animation: gentleBreathing 3.5s ease-in-out infinite;
+            transform-origin: center bottom;
+        }
+
+        /* 2. Pergerakan Melambai Tangan */
+        @keyframes waveHand {
+            0%, 100% { transform: rotate(0deg); }
+            20% { transform: rotate(-18deg); }
+            40% { transform: rotate(12deg); }
+            60% { transform: rotate(-15deg); }
+            80% { transform: rotate(8deg); }
+        }
+        .ustazah-wave {
+            transform-origin: 185px 195px;
+            animation: waveHand 2.8s ease-in-out infinite;
+        }
+
+        /* 3. Pergerakan Menunjuk ke Arah Kad Biodata */
+        @keyframes pointGesture {
+            0%, 100% { transform: rotate(0deg) translateX(0px); }
+            50% { transform: rotate(-8deg) translateX(6px); }
+        }
+        .ustazah-point {
+            transform-origin: 185px 195px;
+            animation: pointGesture 1.5s ease-in-out infinite;
+        }
+
+        /* 4. Animasi Mengenyit Mata (Wink & Blink) */
+        @keyframes eyeWink {
+            0%, 42%, 48%, 90%, 96%, 100% { transform: scaleY(1); }
+            45% { transform: scaleY(0.1); } /* Mengenyit mata */
+            93% { transform: scaleY(0.1); }
+        }
+        .ustazah-right-eye {
+            transform-origin: 147px 108px;
+            animation: eyeWink 5s infinite;
+        }
+
+        @keyframes eyeBlink {
+            0%, 90%, 96%, 100% { transform: scaleY(1); }
+            93% { transform: scaleY(0.1); }
+        }
+        .ustazah-left-eye {
+            transform-origin: 113px 108px;
+            animation: eyeBlink 5s infinite;
+        }
+
+        /* 5. Animasi Buih Dialog */
+        @keyframes popBubble {
+            0% { transform: scale(0.85); opacity: 0; }
+            70% { transform: scale(1.03); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .speech-bubble {
+            animation: popBubble 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* ================= KAD BIODATA INTERAKTIF ================= */
+        .bio-card {
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .bio-card:hover {
+            transform: translateY(-4px) scale(1.02);
+        }
+        .bio-card.active-card {
+            transform: scale(1.06);
+            z-index: 20;
+            box-shadow: 0 15px 30px -5px rgba(168, 85, 247, 0.28), 0 0 0 4px #F472B6;
+            background-color: #FFFFFF;
+        }
+        .bio-card.active-card .card-sparkle {
+            opacity: 1;
+            transform: scale(1) rotate(15deg);
+        }
+
+        /* Kesan Kilauan pada Kad */
+        .card-sparkle {
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.4s ease;
+        }
+
+        /* Gaya Butang 3D Pastel */
+        .btn-pastel {
+            transition: all 0.15s ease;
+            box-shadow: 0 5px 0 rgba(107, 33, 168, 0.18);
+        }
+        .btn-pastel:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(107, 33, 168, 0.18);
+        }
+
+        /* Kanvas Zarah Bintang, Hati & Kilauan */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Peralihan Paparan Halaman (Views) */
+        .view-section {
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        .view-hidden {
+            display: none;
+            opacity: 0;
+            transform: translateY(12px);
+        }
+    </style>
+</head>
+<body class="text-slate-800 relative flex flex-col justify-between">
+
+    <!-- Kanvas Interaktif: Bintang, Hati & Kilauan -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- ================= LATAR BELAKANG BILIK PEMBELAJARAN MODEN ================= -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <!-- Corak Geometri Islamik Halus di Dinding -->
+        <svg class="w-full h-full opacity-[0.07]" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <pattern id="islamic-star" width="80" height="80" patternUnits="userSpaceOnUse">
+                    <path d="M40 0 L50 30 L80 40 L50 50 L40 80 L30 50 L0 40 L30 30 Z" fill="none" stroke="#7E22CE" stroke-width="1.5"/>
+                    <circle cx="40" cy="40" r="12" fill="none" stroke="#DB2777" stroke-width="1.5"/>
+                </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#islamic-star)"/>
+        </svg>
+
+        <!-- Rak Buku Pastel di Kiri Atas -->
+        <div class="hidden md:block absolute top-20 left-6 opacity-75">
+            <svg width="150" height="110" viewBox="0 0 150 110">
+                <!-- Papan Rak -->
+                <rect x="10" y="85" width="130" height="10" rx="5" fill="#D8B4FE"/>
+                <!-- Buku-buku warna pastel -->
+                <rect x="20" y="35" width="16" height="50" rx="3" fill="#F9A8D4" stroke="#F472B6" stroke-width="2"/>
+                <rect x="38" y="42" width="14" height="43" rx="3" fill="#93C5FD" stroke="#60A5FA" stroke-width="2"/>
+                <rect x="54" y="30" width="18" height="55" rx="3" fill="#FDE047" stroke="#FACC15" stroke-width="2"/>
+                <rect x="74" y="45" width="15" height="40" rx="3" fill="#A7F3D0" stroke="#34D399" stroke-width="2"/>
+                <!-- Pasu Tumbuhan Comel di atas rak -->
+                <path d="M105 65 L125 65 L122 85 L108 85 Z" fill="#FDBA74"/>
+                <circle cx="115" cy="56" r="10" fill="#6EE7B7"/>
+                <circle cx="107" cy="60" r="7" fill="#34D399"/>
+                <circle cx="123" cy="60" r="7" fill="#34D399"/>
+            </svg>
+        </div>
+
+        <!-- Papan Kenyataan & Tumbuhan Hiasan di Kanan Atas -->
+        <div class="hidden md:block absolute top-24 right-6 opacity-75">
+            <svg width="160" height="120" viewBox="0 0 160 120">
+                <!-- Papan Kenyataan -->
+                <rect x="20" y="10" width="110" height="75" rx="10" fill="#FEF9C3" stroke="#C084FC" stroke-width="4"/>
+                <rect x="32" y="22" width="35" height="25" rx="3" fill="#FBCFE8" transform="rotate(-4 32 22)"/>
+                <circle cx="49" cy="24" r="3" fill="#EF4444"/>
+                <rect x="78" y="25" width="38" height="28" rx="3" fill="#BAE6FD" transform="rotate(3 78 25)"/>
+                <circle cx="97" cy="27" r="3" fill="#8B5CF6"/>
+                <path d="M40 62 Q75 55 110 65" fill="none" stroke="#A855F7" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+        </div>
+
+        <!-- Tumbuhan Hiasan Sudut Bawah -->
+        <div class="hidden lg:block absolute bottom-12 left-8 opacity-80">
+            <svg width="90" height="110" viewBox="0 0 90 110">
+                <path d="M25 70 L65 70 L58 105 L32 105 Z" fill="#F9A8D4" stroke="#EC4899" stroke-width="2"/>
+                <path d="M45 70 Q25 40 15 55 Q30 65 45 70" fill="#34D399"/>
+                <path d="M45 70 Q65 35 75 50 Q60 65 45 70" fill="#10B981"/>
+                <path d="M45 70 Q45 20 45 30 Q35 50 45 70" fill="#6EE7B7"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- ================= HEADER & NAVIGASI ATAS ================= -->
+    <header class="relative z-20 w-full max-w-6xl mx-auto px-4 pt-4 pb-2 flex flex-wrap items-center justify-between gap-3">
+        <!-- Lencana Tajuk Utama -->
+        <div class="flex items-center gap-3 bg-white/90 backdrop-blur-md px-5 py-2.5 rounded-full shadow-sm border-2 border-purple-200">
+            <span class="text-2xl">🕌</span>
+            <div>
+                <h1 class="text-lg sm:text-xl font-bold text-purple-800 tracking-wide leading-none">
+                    BIODATA PENGAJAR
+                </h1>
+                <p class="text-xs font-bold text-pink-600 mt-0.5">Portal Pembelajaran Digital Interaktif</p>
+            </div>
+        </div>
+
+        <!-- Butang Kawalan Muzik & Kesan Bunyi -->
+        <div class="flex items-center gap-2">
+            <button id="btn-music" onclick="toggleMusic(event)" class="btn-pastel flex items-center gap-2 bg-purple-100 hover:bg-purple-200 text-purple-900 font-bold px-4 py-2 rounded-full border-2 border-purple-300 text-sm cursor-pointer">
+                <span id="music-icon" class="text-base">🎵</span>
+                <span id="music-text">Muzik: Tutup</span>
+            </button>
+
+            <button id="btn-sfx" onclick="toggleSFX(event)" class="btn-pastel flex items-center gap-2 bg-pink-100 hover:bg-pink-200 text-pink-900 font-bold px-4 py-2 rounded-full border-2 border-pink-300 text-sm cursor-pointer">
+                <span id="sfx-icon" class="text-base">🔔</span>
+                <span id="sfx-text">Bunyi: Hidup</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ================= KANDUNGAN UTAMA ================= -->
+    <main class="relative z-10 w-full max-w-6xl mx-auto px-4 py-4 flex-grow flex flex-col justify-center">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            
+            <!-- ================= KOLUM KIRI: WATAK ANIMASI USTAZAH ================= -->
+            <div class="lg:col-span-5 flex flex-col items-center">
+                
+                <!-- Buih Dialog Alu-aluan Ustazah -->
+                <div id="speech-box" class="speech-bubble relative bg-white/95 backdrop-blur-sm border-4 border-pink-300 rounded-3xl p-4 sm:p-5 shadow-lg mb-3 w-full max-w-md text-center">
+                    <div class="inline-flex items-center gap-1.5 bg-purple-100 text-purple-800 text-xs font-extrabold px-3 py-0.5 rounded-full mb-1.5">
+                        <span>✨</span>
+                        <span>Ustazah Najwa</span>
+                    </div>
+                    <p id="ustazah-dialogue" class="text-base sm:text-lg font-extrabold text-slate-800 leading-snug">
+                        “Assalamualaikum! Selamat datang ke laman biodata pengajar saya!”
+                    </p>
+                    <!-- Ekor Buih Dialog -->
+                    <div class="w-5 h-5 bg-white border-r-4 border-b-4 border-pink-300 transform rotate-45 mx-auto -mb-7 mt-2"></div>
+                </div>
+
+                <!-- Bingkai Ilustrasi Kartun 2D Ustazah Muslimah -->
+                <div class="relative w-full max-w-sm bg-gradient-to-b from-sky-100/90 via-purple-100/90 to-pink-100/90 rounded-[2.5rem] p-4 border-4 border-white shadow-xl flex flex-col items-center">
+                    
+                    <!-- SVG Kartun 2D Ustazah Cantik, Anggun, Bertudung Labuh -->
+                    <svg viewBox="0 0 260 290" class="w-full max-w-[270px] h-auto drop-shadow-md overflow-visible">
+                        <!-- Cahaya Latar Lembut di Belakang Ustazah -->
+                        <circle cx="130" cy="145" r="105" fill="#FFFFFF" opacity="0.65"/>
+                        <circle cx="130" cy="145" r="88" fill="#FCE7F3" opacity="0.7"/>
+
+                        <!-- Bintang & Hati Terapung Sekeliling Watak -->
+                        <path d="M40 75 L43 82 L50 83 L45 88 L46 95 L40 91 L34 95 L35 88 L30 83 L37 82 Z" fill="#FACC15"/>
+                        <path d="M220 60 C220 55, 228 55, 228 60 C228 55, 236 55, 236 60 C236 68, 228 73, 228 73 C228 73, 220 68, 220 60 Z" fill="#F472B6"/>
+
+                        <g class="ustazah-body">
+                            <!-- Jubah / Baju Kurung Muslimah Labuh Warna Lavender & Soft Pink -->
+                            <path d="M68 185 C68 158, 192 158, 192 185 L208 285 L52 285 Z" fill="#C084FC" stroke="#9333EA" stroke-width="2.5"/>
+                            <!-- Perincian Lapisan Jubah Pastel -->
+                            <path d="M95 185 L88 285 L172 285 L165 185 Z" fill="#E9D5FF"/>
+
+                            <!-- Tangan Kiri Ustazah (Memegang Buku Nota Pembelajaran) -->
+                            <path d="M75 185 Q52 215 78 232" fill="none" stroke="#C084FC" stroke-width="18" stroke-linecap="round"/>
+                            <!-- Buku Nota Comel -->
+                            <g transform="translate(68, 212) rotate(-8)">
+                                <rect x="0" y="0" width="44" height="34" rx="5" fill="#38BDF8" stroke="#0284C7" stroke-width="2"/>
+                                <rect x="4" y="3" width="36" height="28" rx="3" fill="#FFFFFF"/>
+                                <line x1="10" y1="10" x2="32" y2="10" stroke="#F472B6" stroke-width="2.5" stroke-linecap="round"/>
+                                <line x1="10" y1="17" x2="28" y2="17" stroke="#A855F7" stroke-width="2.5" stroke-linecap="round"/>
+                                <line x1="10" y1="24" x2="24" y2="24" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+                            </g>
+                            <!-- Jari memegang buku -->
+                            <circle cx="80" cy="232" r="8" fill="#FED7AA" stroke="#F97316" stroke-width="1.5"/>
+
+                            <!-- Tangan Kanan Ustazah (Boleh Melambai atau Menunjuk ke Arah Biodata!) -->
+                            <g id="ustazah-arm-group" class="ustazah-wave">
+                                <!-- Lengan Baju Longgar Sopan -->
+                                <path d="M185 190 Q222 175 228 142" fill="none" stroke="#C084FC" stroke-width="19" stroke-linecap="round"/>
+                                <path d="M214 148 Q228 153 236 144" fill="none" stroke="#FBCFE8" stroke-width="5" stroke-linecap="round"/>
+                                <!-- Tapak Tangan Comel -->
+                                <g transform="translate(218, 122)">
+                                    <rect x="2" y="10" width="18" height="18" rx="7" fill="#FED7AA" stroke="#F97316" stroke-width="1.5"/>
+                                    <!-- Jari-jemari lembut -->
+                                    <line x1="5" y1="11" x2="3" y2="3" stroke="#F97316" stroke-width="3.2" stroke-linecap="round"/>
+                                    <line x1="9" y1="10" x2="9" y2="1" stroke="#F97316" stroke-width="3.2" stroke-linecap="round"/>
+                                    <line x1="14" y1="10" x2="15" y2="2" stroke="#F97316" stroke-width="3.2" stroke-linecap="round"/>
+                                    <line x1="18" y1="12" x2="21" y2="5" stroke="#F97316" stroke-width="3.2" stroke-linecap="round"/>
+                                </g>
+                            </g>
+
+                            <!-- Tudung Labuh Muslimah Warna Baby Pink Lembut -->
+                            <path d="M68 105 C68 42, 192 42, 192 105 C202 162, 188 218, 130 226 C72 218, 58 162, 68 105 Z" fill="#FBCFE8" stroke="#F472B6" stroke-width="2.5"/>
+                            <!-- Lipatan Tudung Labuh -->
+                            <path d="M78 155 Q130 185 182 155" fill="none" stroke="#F9A8D4" stroke-width="2.5" stroke-linecap="round"/>
+                            <path d="M84 182 Q130 210 176 182" fill="none" stroke="#F9A8D4" stroke-width="2" stroke-linecap="round"/>
+
+                            <!-- Wajah Ustazah Manis & Anggun -->
+                            <circle cx="130" cy="108" r="44" fill="#FFEDD5" stroke="#FB923C" stroke-width="2"/>
+                            
+                            <!-- Awning Tudung Kemas -->
+                            <path d="M86 105 C86 58, 174 58, 174 105 C165 72, 95 72, 86 105 Z" fill="#F9A8D4" stroke="#F472B6" stroke-width="2"/>
+
+                            <!-- Kerongsang Bunga Pastel di Dagu/Dada Tudung -->
+                            <g transform="translate(130, 158)">
+                                <circle cx="0" cy="0" r="6" fill="#FDE047" stroke="#EAB308" stroke-width="1.5"/>
+                                <circle cx="-6" cy="-3" r="4" fill="#FFFFFF"/>
+                                <circle cx="6" cy="-3" r="4" fill="#FFFFFF"/>
+                                <circle cx="-4" cy="5" r="4" fill="#FFFFFF"/>
+                                <circle cx="4" cy="5" r="4" fill="#FFFFFF"/>
+                            </g>
+
+                            <!-- Kening Lembut -->
+                            <path d="M103 95 Q113 90 122 95" fill="none" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/>
+                            <path d="M138 95 Q147 90 157 95" fill="none" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/>
+
+                            <!-- Mata Kiri (Berkelip Lembut) -->
+                            <g class="ustazah-left-eye">
+                                <ellipse cx="113" cy="108" rx="5.5" ry="6.5" fill="#1E293B"/>
+                                <circle cx="115" cy="105.5" r="2" fill="#FFFFFF"/>
+                                <circle cx="111.5" cy="110" r="1" fill="#FFFFFF"/>
+                                <!-- Bulu mata anggun -->
+                                <path d="M106 105 L102 102" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+                            </g>
+
+                            <!-- Mata Kanan (Mengenyit Mata Mesra / Wink) -->
+                            <g class="ustazah-right-eye">
+                                <ellipse cx="147" cy="108" rx="5.5" ry="6.5" fill="#1E293B"/>
+                                <circle cx="149" cy="105.5" r="2" fill="#FFFFFF"/>
+                                <circle cx="145.5" cy="110" r="1" fill="#FFFFFF"/>
+                                <!-- Bulu mata anggun -->
+                                <path d="M154 105 L158 102" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+                            </g>
+
+                            <!-- Pipi Kemerahan Pastel -->
+                            <ellipse cx="101" cy="119" rx="7.5" ry="4.5" fill="#FDA4AF" opacity="0.65"/>
+                            <ellipse cx="159" cy="119" rx="7.5" ry="4.5" fill="#FDA4AF" opacity="0.65"/>
+
+                            <!-- Hidung Comel -->
+                            <path d="M128 115 Q130 118 132 115" fill="none" stroke="#EA580C" stroke-width="2" stroke-linecap="round"/>
+
+                            <!-- Senyuman Manis Mesra -->
+                            <path d="M117 126 Q130 138 143 126" fill="none" stroke="#E11D48" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M120 127 Q130 135 140 127 Z" fill="#FB7185" opacity="0.7"/>
+                        </g>
+                    </svg>
+
+                    <!-- Butang Navigasi Interaktif di Bawah Watak -->
+                    <div class="mt-3 flex flex-wrap items-center justify-center gap-2.5 w-full">
+                        <button id="btn-kenali" onclick="showView('kenali', event)" class="btn-pastel flex-1 min-w-[120px] bg-pink-400 hover:bg-pink-500 text-white font-display font-bold text-base px-4 py-2.5 rounded-2xl border-2 border-pink-600 cursor-pointer flex items-center justify-center gap-1.5">
+                            <span>👋</span>
+                            <span>Kenali Saya</span>
+                        </button>
+
+                        <button id="btn-biodata" onclick="showView('biodata', event)" class="btn-pastel flex-1 min-w-[130px] bg-purple-500 hover:bg-purple-600 text-white font-display font-bold text-base px-4 py-2.5 rounded-2xl border-2 border-purple-700 cursor-pointer flex items-center justify-center gap-1.5">
+                            <span>📋</span>
+                            <span>Lihat Biodata</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= KOLUM KANAN: PAPARAN INTERAKTIF ================= -->
+            <div class="lg:col-span-7">
+                
+                <!-- PAPARAN 1: HALAMAN ALUAN ("KENALI SAYA") -->
+                <div id="view-kenali" class="view-section bg-white/90 backdrop-blur-md rounded-[2rem] p-6 sm:p-8 shadow-xl border-4 border-purple-200">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="bg-pink-100 text-pink-600 p-3 rounded-2xl text-2xl border border-pink-200">🌸</span>
+                        <div>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-purple-600">Selamat Datang</span>
+                            <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Kenali Pengajar Anda</h2>
+                        </div>
+                    </div>
+
+                    <p class="text-slate-700 text-base sm:text-lg font-semibold leading-relaxed mb-5">
+                        Ahlan wa Sahlan! Saya <span class="text-purple-700 font-extrabold">Nur Najwa Shahirah Binti Ghazali</span>, bakal pendidik Pendidikan Islam yang komited mengintegrasikan teknologi moden dalam pengajaran dan pembelajaran.
+                    </p>
+
+                    <!-- Sorotan Ringkas -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-6">
+                        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 flex items-center gap-3">
+                            <span class="text-3xl">🎓</span>
+                            <div>
+                                <p class="text-xs font-bold text-sky-600">Bidang Pengkhususan</p>
+                                <p class="font-extrabold text-slate-800">Pendidikan Islam 3</p>
+                            </div>
+                        </div>
+                        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 flex items-center gap-3">
+                            <span class="text-3xl">💻</span>
+                            <div>
+                                <p class="text-xs font-bold text-amber-600">Kursus Semasa</p>
+                                <p class="font-extrabold text-slate-800">EDUP6023 Teknologi PdP</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t-2 border-dashed border-purple-100">
+                        <p class="text-sm font-bold text-purple-700">
+                            👉 Klik butang di sebelah untuk meneroka biodata penuh saya!
+                        </p>
+                        <button onclick="showView('biodata', event)" class="btn-pastel bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-display font-bold text-lg px-6 py-3 rounded-2xl border-2 border-purple-700 cursor-pointer flex items-center gap-2">
+                            <span>Lihat Biodata Penuh</span>
+                            <span>✨</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PAPARAN 2: KAD-KAD MAKLUMAT BIODATA ("LIHAT BIODATA") -->
+                <div id="view-biodata" class="view-section view-hidden bg-white/90 backdrop-blur-md rounded-[2rem] p-5 sm:p-7 shadow-xl border-4 border-pink-200">
+                    
+                    <!-- Tajuk & Butang Kembali -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-purple-100">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-2xl sm:text-3xl">🪪</span>
+                            <div>
+                                <h2 class="text-xl sm:text-2xl font-bold text-purple-900">Maklumat Biodata Pengajar</h2>
+                                <p class="text-xs font-bold text-slate-500">Tekan pada setiap kad untuk melihat kesan interaktif!</p>
+                            </div>
+                        </div>
+
+                        <button id="btn-kembali" onclick="showView('kenali', event)" class="btn-pastel bg-sky-100 hover:bg-sky-200 text-sky-900 font-display font-bold text-sm px-4 py-2 rounded-xl border-2 border-sky-300 cursor-pointer flex items-center gap-1.5">
+                            <span>⬅️</span>
+                            <span>Kembali</span>
+                        </button>
+                    </div>
+
+                    <!-- Grid 6 Kad Maklumat Biodata (Tepat seperti diminta) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        
+                        <!-- Kad 1: Nama -->
+                        <div onclick="selectBioCard(this, 'Ini ialah nama penuh saya: Nur Najwa Shahirah Binti Ghazali! 😊', event)" class="bio-card bg-pink-50/90 border-2 border-pink-200 rounded-2xl p-4 flex items-start gap-3.5 shadow-sm">
+                            <div class="bg-pink-200 text-pink-800 w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 shadow-inner">
+                                👩‍🏫
+                            </div>
+                            <div class="flex-grow">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-pink-600">Nama</span>
+                                <p class="text-base sm:text-lg font-extrabold text-slate-800 leading-snug mt-0.5">
+                                    Nur Najwa Shahirah Binti Ghazali
+                                </p>
+                            </div>
+                            <span class="card-sparkle text-xl">✨</span>
+                        </div>
+
+                        <!-- Kad 2: Unit -->
+                        <div onclick="selectBioCard(this, 'Saya dari Unit Pendidikan Islam 3! 🕌', event)" class="bio-card bg-purple-50/90 border-2 border-purple-200 rounded-2xl p-4 flex items-start gap-3.5 shadow-sm">
+                            <div class="bg-purple-200 text-purple-800 w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 shadow-inner">
+                                🏫
+                            </div>
+                            <div class="flex-grow">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-purple-600">Unit</span>
+                                <p class="text-base sm:text-lg font-extrabold text-slate-800 leading-snug mt-0.5">
+                                    Pendidikan Islam 3
+                                </p>
+                            </div>
+                            <span class="card-sparkle text-xl">💖</span>
+                        </div>
+
+                        <!-- Kad 3: Program -->
+                        <div onclick="selectBioCard(this, 'Saya mengikuti Program PISMP ambilan Ogos 2026/2030! 🎓', event)" class="bio-card bg-sky-50/90 border-2 border-sky-200 rounded-2xl p-4 flex items-start gap-3.5 shadow-sm">
+                            <div class="bg-sky-200 text-sky-800 w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 shadow-inner">
+                                🎓
+                            </div>
+                            <div class="flex-grow">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-600">Program</span>
+                                <p class="text-base sm:text-lg font-extrabold text-slate-800 leading-snug mt-0.5">
+                                    PISMP Ogos 2026/2030
+                                </p>
+                            </div>
+                            <span class="card-sparkle text-xl">⭐</span>
+                        </div>
+
+                        <!-- Kad 4: Kod Kursus -->
+                        <div onclick="selectBioCard(this, 'Kod kursus bagi subjek ini ialah EDUP6023! 📘', event)" class="bio-card bg-amber-50/90 border-2 border-amber-200 rounded-2xl p-4 flex items-start gap-3.5 shadow-sm">
+                            <div class="bg-amber-200 text-amber-800 w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 shadow-inner">
+                                🔖
+                            </div>
+                            <div class="flex-grow">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700">Kod Kursus</span>
+                                <p class="text-base sm:text-lg font-extrabold text-slate-800 leading-snug mt-0.5">
+                                    EDUP6023
+                                </p>
+                            </div>
+                            <span class="card-sparkle text-xl">✨</span>
+                        </div>
+
+                        <!-- Kad 5: Nama Kursus -->
+                        <div onclick="selectBioCard(this, 'Kursus Teknologi untuk Pengajaran dan Pembelajaran sangat menyeronokkan! 💻', event)" class="bio-card bg-emerald-50/90 border-2 border-emerald-200 rounded-2xl p-4 flex items-start gap-3.5 shadow-sm">
+                            <div class="bg-emerald-200 text-emerald-800 w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 shadow-inner">
+                                💻
+                            </div>
+                            <div class="flex-grow">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Nama Kursus</span>
+                                <p class="text-base sm:text-lg font-extrabold text-slate-800 leading-snug mt-0.5">
+                                    Teknologi untuk Pengajaran dan Pembelajaran
+                                </p>
+                            </div>
+                            <span class="card-sparkle text-xl">🌟</span>
+                        </div>
+
+                        <!-- Kad 6: Nama Pensyarah -->
+                        <div onclick="selectBioCard(this, 'Pensyarah pembimbing kami ialah Dr Norraihan binti Rosman! 🌷', event)" class="bio-card bg-rose-50/90 border-2 border-rose-200 rounded-2xl p-4 flex items-start gap-3.5 shadow-sm">
+                            <div class="bg-rose-200 text-rose-800 w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 shadow-inner">
+                                🌷
+                            </div>
+                            <div class="flex-grow">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-rose-600">Nama Pensyarah</span>
+                                <p class="text-base sm:text-lg font-extrabold text-slate-800 leading-snug mt-0.5">
+                                    Dr. Norraihan Binti Rosman
+                                </p>
+                            </div>
+                            <span class="card-sparkle text-xl">💖</span>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ================= BAHAGIAN PENUTUP & SLOGAN ================= -->
+        <section class="mt-6 bg-white/85 backdrop-blur-md rounded-3xl p-4 sm:p-5 border-2 border-purple-200 shadow-md text-center max-w-4xl mx-auto w-full">
+            <p class="text-lg sm:text-xl font-display font-bold text-purple-800">
+                “Terima kasih kerana sudi mengenali saya!”
+            </p>
+            <div class="mt-1.5 inline-flex items-center gap-2 bg-gradient-to-r from-pink-100 via-purple-100 to-sky-100 px-5 py-1.5 rounded-full border border-pink-300">
+                <span class="text-base">🌟</span>
+                <span class="text-sm sm:text-base font-extrabold text-pink-700 tracking-wide">
+                    Slogan: “Ilmu, Amal dan Cemerlang.”
+                </span>
+                <span class="text-base">🌟</span>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER RINGKAS -->
+    <footer class="relative z-10 text-center py-2.5 px-4 text-xs font-bold text-slate-600">
+        © 2026 • Bahan Pembelajaran Digital Interaktif EDUP6023 • Nur Najwa Shahirah bt Ghazali
+    </footer>
+
+    <!-- ================= SKRIP INTERAKTIF, AUDIO & ANIMASI ZARAH ================= -->
+    <script>
+        // 1. STATUS AUDIO & MUZIK LATAR
+        let sfxEnabled = true;
+        let musicPlaying = false;
+        let bgSynth = null;
+        let bgLoop = null;
+
+        // Kesan Bunyi Klik Lembut (Tone.js)
+        function playSoftClick(pitch = "E5") {
+            if (!sfxEnabled) return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const synth = new Tone.Synth({
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.01, decay: 0.15, sustain: 0, release: 0.1 }
+                }).toDestination();
+                synth.volume.value = -10;
+                synth.triggerAttackRelease(pitch, "16n");
+            } catch (err) {
+                console.warn("Audio SFX:", err);
+            }
+        }
+
+        // Kesan Bunyi Kilauan Apabila Kad Biodata Ditekan
+        function playSparkleChime() {
+            if (!sfxEnabled) return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.02, decay: 0.25, sustain: 0.05, release: 0.3 }
+                }).toDestination();
+                synth.volume.value = -10;
+                const now = Tone.now();
+                synth.triggerAttackRelease("G5", "16n", now);
+                synth.triggerAttackRelease("B5", "16n", now + 0.08);
+                synth.triggerAttackRelease("D6", "8n", now + 0.16);
+            } catch (err) {
+                console.warn("Audio Chime:", err);
+            }
+        }
+
+        function toggleSFX(e) {
+            sfxEnabled = !sfxEnabled;
+            const icon = document.getElementById('sfx-icon');
+            const text = document.getElementById('sfx-text');
+            if (sfxEnabled) {
+                icon.textContent = '🔔';
+                text.textContent = 'Bunyi: Hidup';
+                playSoftClick("G5");
+                spawnParticles(e.clientX, e.clientY, 12);
+            } else {
+                icon.textContent = '🔕';
+                text.textContent = 'Bunyi: Tutup';
+            }
+        }
+
+        async function toggleMusic(e) {
+            playSoftClick("C5");
+            if (e) spawnParticles(e.clientX, e.clientY, 15);
+
+            const icon = document.getElementById('music-icon');
+            const text = document.getElementById('music-text');
+            const btn = document.getElementById('btn-music');
+
+            if (!musicPlaying) {
+                await Tone.start();
+                if (!bgSynth) {
+                    bgSynth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.08, decay: 0.35, sustain: 0.2, release: 0.9 }
+                    }).toDestination();
+                    bgSynth.volume.value = -19;
+
+                    // Melodi kotak muzik pastel yang lembut dan ceria
+                    const melody = [
+                        "E5", "G5", "A5", "G5",
+                        "E5", "D5", "C5", "D5",
+                        "E5", "G5", "B5", "A5",
+                        "G5", "E5", "D5", "C5"
+                    ];
+                    let index = 0;
+                    bgLoop = new Tone.Loop((time) => {
+                        bgSynth.triggerAttackRelease(melody[index % melody.length], "8n", time);
+                        index++;
+                    }, "4n");
+                }
+                Tone.Transport.bpm.value = 100;
+                Tone.Transport.start();
+                bgLoop.start(0);
+                musicPlaying = true;
+
+                icon.textContent = '🎶';
+                text.textContent = 'Muzik: Hidup';
+                btn.classList.replace('bg-purple-100', 'bg-amber-200');
+                btn.classList.replace('border-purple-300', 'border-amber-400');
+            } else {
+                if (bgLoop) bgLoop.stop();
+                Tone.Transport.stop();
+                musicPlaying = false;
+
+                icon.textContent = '🎵';
+                text.textContent = 'Muzik: Tutup';
+                btn.classList.replace('bg-amber-200', 'bg-purple-100');
+                btn.classList.replace('border-amber-400', 'border-purple-300');
+            }
+        }
+
+        // 2. KAWALAN PAPARAN ("KENALI SAYA", "LIHAT BIODATA", "KEMBALI") & ANIMASI USTAZAH
+        function updateDialogue(newText) {
+            const box = document.getElementById('speech-box');
+            const textEl = document.getElementById('ustazah-dialogue');
+            
+            // Reset animasi buih dialog
+            box.classList.remove('speech-bubble');
+            void box.offsetWidth; // Trigger reflow
+            box.classList.add('speech-bubble');
+            
+            textEl.textContent = newText;
+        }
+
+        function setUstazahGesture(mode) {
+            const armGroup = document.getElementById('ustazah-arm-group');
+            if (mode === 'point') {
+                armGroup.classList.remove('ustazah-wave');
+                armGroup.classList.add('ustazah-point');
+            } else {
+                armGroup.classList.remove('ustazah-point');
+                armGroup.classList.add('ustazah-wave');
+            }
+        }
+
+        function showView(viewName, event) {
+            playSoftClick(viewName === 'biodata' ? "F5" : "D5");
+            if (event) {
+                spawnParticles(event.clientX, event.clientY, 22);
+            }
+
+            const viewKenali = document.getElementById('view-kenali');
+            const viewBiodata = document.getElementById('view-biodata');
+            const btnKenali = document.getElementById('btn-kenali');
+            const btnBiodata = document.getElementById('btn-biodata');
+
+            if (viewName === 'biodata') {
+                viewKenali.classList.add('view-hidden');
+                viewBiodata.classList.remove('view-hidden');
+
+                // Ustazah menunjuk ke arah kad maklumat biodata
+                setUstazahGesture('point');
+                updateDialogue("“Ini adalah maklumat biodata lengkap saya. Sila tekan mana-mana kad untuk melihat kesan menarik!”");
+
+                // Sorot butang aktif
+                btnBiodata.classList.add('ring-4', 'ring-purple-300');
+                btnKenali.classList.remove('ring-4', 'ring-pink-300');
+            } else {
+                viewBiodata.classList.add('view-hidden');
+                viewKenali.classList.remove('view-hidden');
+
+                // Ustazah melambai mesra
+                setUstazahGesture('wave');
+                updateDialogue("“Assalamualaikum! Selamat datang ke laman biodata pengajar saya!”");
+
+                // Reset kad aktif
+                document.querySelectorAll('.bio-card').forEach(c => c.classList.remove('active-card'));
+
+                btnKenali.classList.add('ring-4', 'ring-pink-300');
+                btnBiodata.classList.remove('ring-4', 'ring-purple-300');
+            }
+        }
+
+        // 3. INTERAKSI KAD BIODATA
+        function selectBioCard(cardElement, message, event) {
+            playSparkleChime();
+            
+            // Nyahaktifkan kad lain & besarkan kad yang ditekan
+            document.querySelectorAll('.bio-card').forEach(card => {
+                if (card !== cardElement) {
+                    card.classList.remove('active-card');
+                }
+            });
+            cardElement.classList.toggle('active-card');
+
+            // Ustazah menunjuk & memberi penerangan mesra
+            setUstazahGesture('point');
+            updateDialogue(`“${message}”`);
+
+            // Pancarkan bintang, hati & kilauan pada lokasi klik
+            if (event) {
+                spawnParticles(event.clientX, event.clientY, 26);
+            }
+        }
+
+        // 4. KANVAS ZARAH INTERAKTIF (BINTANG, HATI & KILAUAN)
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const pastelPalette = ['#F472B6', '#C084FC', '#FACC15', '#38BDF8', '#34D399', '#FB7185'];
+
+        function spawnParticles(x, y, count = 20) {
+            const types = ['star', 'heart', 'sparkle'];
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 5 + 2;
+                particles.push({
+                    x: x || canvas.width / 2,
+                    y: y || canvas.height / 2,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 2,
+                    size: Math.random() * 8 + 6,
+                    color: pastelPalette[Math.floor(Math.random() * pastelPalette.length)],
+                    type: types[Math.floor(Math.random() * types.length)],
+                    alpha: 1,
+                    rotation: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 8
+                });
+            }
+            if (!animId) {
+                animateParticles();
+            }
+        }
+
+        function drawHeart(ctx, size) {
+            ctx.beginPath();
+            const topCurveHeight = size * 0.3;
+            ctx.moveTo(0, topCurveHeight);
+            ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
+            ctx.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, (size + topCurveHeight) / 1.4, 0, size);
+            ctx.bezierCurveTo(0, (size + topCurveHeight) / 1.4, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
+            ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function drawStar(ctx, outerR) {
+            const innerR = outerR * 0.45;
+            ctx.beginPath();
+            for (let i = 0; i < 5; i++) {
+                ctx.lineTo(Math.cos((18 + i * 72) * Math.PI / 180) * outerR, -Math.sin((18 + i * 72) * Math.PI / 180) * outerR);
+                ctx.lineTo(Math.cos((54 + i * 72) * Math.PI / 180) * innerR, -Math.sin((54 + i * 72) * Math.PI / 180) * innerR);
+            }
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function drawSparkle(ctx, r) {
+            ctx.beginPath();
+            ctx.moveTo(0, -r);
+            ctx.quadraticCurveTo(0, 0, r, 0);
+            ctx.quadraticCurveTo(0, 0, 0, r);
+            ctx.quadraticCurveTo(0, 0, -r, 0);
+            ctx.quadraticCurveTo(0, 0, 0, -r);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.12; // Graviti lembut
+                p.rotation += p.rotSpeed;
+                p.alpha -= 0.018;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+
+                if (p.type === 'heart') {
+                    drawHeart(ctx, p.size * 1.3);
+                } else if (p.type === 'star') {
+                    drawStar(ctx, p.size);
+                } else {
+                    drawSparkle(ctx, p.size * 1.1);
+                }
+                ctx.restore();
+            }
+
+            if (particles.length > 0) {
+                animId = requestAnimationFrame(animateParticles);
+            } else {
+                cancelAnimationFrame(animId);
+                animId = null;
+            }
+        }
+
+        // Lancarkan sedikit kilauan lembut semasa halaman mula dibuka
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                spawnParticles(window.innerWidth * 0.35, window.innerHeight * 0.35, 18);
+            }, 400);
+        });
+    </script>
+</body>
+</html>
